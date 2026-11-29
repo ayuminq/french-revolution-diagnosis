@@ -22,3 +22,7 @@
 .home-button:focus-visible{outline:3px solid #d5a34e;outline-offset:3px}
 @media(max-width:700px){.mast-controls{gap:9px}.mast-detail{display:none}.home-button{padding:9px 12px;font-size:12px}}
 @media print{.home-button{display:none!important}}
+
+/* Fixed home navigation independent of diagnosis JavaScript */
+.home-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
+.result-lead>div:first-child{max-width:780px}

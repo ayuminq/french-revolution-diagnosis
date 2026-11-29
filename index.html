@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#182238">
   <meta name="description" content="45の質問から19軸の政治観を分析。フランス革命期から王政復古期までの18人の歴史的人物と比較します。">
   <title>あなたをフランス革命期の人物に例えると</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261129-navigation-comparison-v2">
+  <script src="app.js?v=20261129-navigation-comparison-v2" defer></script>
 </head>
 <body>
-<header class="masthead"><div class="mast-inner"><div class="brand">RÉVOLUTION <span>/</span> 1789<small>HISTORICAL POLITICAL PROFILE</small></div><div class="mast-controls"><div class="mast-detail">45 QUESTIONS · 19 AXES · 18 FIGURES</div><button id="home-button" type="button" class="home-button" aria-label="ホームに戻る">⌂ <span>ホームに戻る</span></button></div></div></header>
+<header class="masthead"><div class="mast-inner"><div class="brand">RÉVOLUTION <span>/</span> 1789<small>HISTORICAL POLITICAL PROFILE</small></div><div class="mast-controls"><div class="mast-detail">45 QUESTIONS · 19 AXES · 18 FIGURES</div><a id="home-button" href="./index.html" class="home-button" aria-label="ホームに戻る">⌂ <span>ホームに戻る</span></a></div></div></header>
 <main>
   <section id="intro" class="screen active">
     <div class="hero"><div class="overline">FRANCE · 1789—1830</div><h1>あなたを<br>フランス革命期の人物に例えると</h1><p>改革か、秩序か。妥協か、信念か。<br>45の質問から政治観を19軸で分析し、激動の時代を生きた18人の歴史的人物と比較します。</p><button id="start" class="btn btn-primary">診断をはじめる <span aria-hidden="true">→</span></button><div class="hero-deco" aria-hidden="true">1789</div></div>
@@ -19,12 +19,12 @@
   </section>
   <section id="quiz" class="screen" aria-live="polite">
     <article class="surface question-panel"><div class="progress-meta"><span id="progress-label">QUESTION 01 / 45</span><span id="answered-label">回答済み 0 / 45</span></div><div class="progress-track"><div id="progress-fill"></div></div>
-      <div id="question-area" class="question-area"><div id="question-category" class="question-category"></div><h2 id="question-text" class="question-text"></h2><div class="question-positions" aria-label="二つの考え方"><div class="question-position"><span class="position-label">A：</span><p id="statement-a"></p></div><div class="question-position"><span class="position-label">B：</span><p id="statement-b"></p></div></div><div class="response-heading">あなたの考えに最も近い回答を1つ選択してください</div><div id="options" class="options" role="group" aria-label="5段階の回答"></div></div>
-      <div class="question-actions"><button id="previous" class="btn btn-outline">← 前の質問</button><span>Aに近い ← → Bに近い</span><button id="next" class="btn btn-primary" disabled>次の質問 →</button></div></article>
+      <div id="question-area" class="question-area"><h2 id="question-text" class="question-text"></h2><div class="question-positions" aria-label="二つの考え方"><div class="question-position"><span class="position-label">A：</span><p id="statement-a"></p></div><div class="question-position"><span class="position-label">B：</span><p id="statement-b"></p></div></div><div class="response-heading">あなたの考えに最も近い回答を1つ選択してください</div><div id="options" class="options" role="group" aria-label="5段階の回答"></div></div>
+      <div class="question-actions"><button id="previous" class="btn btn-outline">← 前の質問</button><button id="next" class="btn btn-primary" disabled>次の質問 →</button></div></article>
     <p class="helper">選択を変更したい場合は前の質問に戻れます。途中でページを閉じても同じタブであれば回答を復元できます。</p>
   </section>
   <section id="result" class="screen">
-    <div class="result-lead"><div><div class="overline">YOUR HISTORICAL COUNTERPART</div><p>あなたをフランス革命期の人物に例えると</p><h2 id="person-name"></h2><p id="person-blurb"></p></div><div class="monogram" id="person-monogram" aria-hidden="true"></div></div>
+    <div class="result-lead"><div><div class="overline">YOUR HISTORICAL COUNTERPART</div><p>あなたをフランス革命期の人物に例えると</p><h2 id="person-name"></h2><p id="person-blurb"></p></div></div>
     <article class="surface"><h2>あなたと18人との類似</h2><p class="subtitle">距離²が小さいほど近い判定です。横棒は18人の中での相対的な近さを表示します。百分率や一致確率ではありません。</p><div id="top-five"></div><details class="fold"><summary>6〜18位を表示</summary><div id="other-thirteen" class="fold-content"></div></details></article>
     <article class="surface"><h2>あなたの19軸プロフィール</h2><p class="subtitle">−2〜＋2の範囲で表示。各軸の左側がマイナス方向、右側がプラス方向です。</p><div id="axis-groups"></div></article>
     <article class="surface"><h2>あなたの総合評価</h2><p class="subtitle">4つの観点から19軸の傾向を整理します。</p><div id="evaluation" class="eval-grid"></div></article>

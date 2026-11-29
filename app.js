@@ -128,7 +128,6 @@ function renderQuestion(){
 const q=QUESTIONS[cursor];$("progress-label").textContent=`QUESTION ${String(cursor+1).padStart(2,"0")} / 45`;
 $("answered-label").textContent=`回答済み ${answers.filter(a=>a!==null).length} / 45`;
 $("progress-fill").style.width=((cursor+1)/45*100)+"%";
-$("question-category").textContent=GROUPS.find(g=>q[0]>=g[1]&&q[0]<g[2])[0]+" / "+AXES[q[0]][0];
 $("question-text").textContent=q[1];
 $("statement-a").textContent=q[2];
 $("statement-b").textContent=q[3];
@@ -163,12 +162,33 @@ function evaluationTexts(x){return [
 function renderEvaluation(x){const parent=$("evaluation");parent.replaceChildren();for(const [title,body] of evaluationTexts(x)){const card=document.createElement("div");card.className="eval-card";const heading=document.createElement("h3");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=body;card.append(heading,paragraph);parent.append(card)}}
 function renderComparison(x,first){const p=personVectors[first.i];$("comparison-heading").textContent="あなたと"+PEOPLE[first.i][0]+"の比較";$("comparison-intro").textContent=PEOPLE[first.i][1];
 const comparisons=x.map((v,i)=>({i,user:v,person:p[i],gap:Math.abs(v-p[i])})).sort((a,b)=>a.gap-b.gap||a.i-b.i);
-const explain=o=>`「${AXES[o.i][0]}」では、あなたが${signed(o.user)}、人物モデルが${signed(o.person)}です。`;
-$("shared").textContent=comparisons.slice(0,3).map(explain).join(" ");$("different").textContent=[...comparisons].sort((a,b)=>b.gap-a.gap||a.i-b.i).slice(0,3).map(explain).join(" ")}
+// Describe agreement/disagreement in ordinary language, with no numerical scores in these paragraphs.
+const commonText=o=>{
+  const [axis,minus,plus]=AXES[o.i];
+  if(Math.abs(o.user)<.4 && Math.abs(o.person)<.4)
+    return `「${axis}」では、双方とも一方の考え方に大きく偏らない傾向が見られます。`;
+  if(o.user>=0 && o.person>=0)
+    return `「${axis}」では、双方とも「${plus}」という考え方を比較的重視しています。`;
+  if(o.user<=0 && o.person<=0)
+    return `「${axis}」では、双方とも「${minus}」という考え方を比較的重視しています。`;
+  return `「${axis}」では、双方とも対立する二つの考え方の中間に近い立場です。`;
+};
+const differenceText=o=>{
+  const [axis,minus,plus]=AXES[o.i];
+  const direction=v=>v>.35?`「${plus}」`:v<-.35?`「${minus}」`:'両者の中間的な立場';
+  if(Math.sign(o.user)!==Math.sign(o.person) && Math.abs(o.user)>.35 && Math.abs(o.person)>.35)
+    return `「${axis}」では、あなたは${direction(o.user)}を重視する一方、この人物のモデルは${direction(o.person)}を重視しており、方向性が異なります。`;
+  if(Math.abs(o.user-o.person)<.35)
+    return `「${axis}」では、おおむね似た考え方ですが、重視する程度にわずかな違いがあります。`;
+  if(Math.abs(o.user)>.35 && Math.abs(o.person)>.35 && Math.sign(o.user)===Math.sign(o.person))
+    return `「${axis}」では、双方とも${direction(o.user)}寄りですが、${Math.abs(o.user)>Math.abs(o.person)?'あなたの方がこの考え方を強く重視します':'この人物のモデルの方がこの考え方を強く重視します'}。`;
+  return `「${axis}」では、あなたは${direction(o.user)}を重視する傾向があり、この人物のモデルは${direction(o.person)}に近い傾向があります。`;
+};
+$("shared").textContent=comparisons.slice(0,3).map(commonText).join(" ");
+$("different").textContent=[...comparisons].sort((a,b)=>b.gap-a.gap||a.i-b.i).slice(0,3).map(differenceText).join(" ");}
 function renderQuality(x,ranked){const first=ranked[0],second=ranked[1];let preserved=0,valid=0;for(let i=0;i<19;i++){const changed=rankings(x,.25,i);if(Number.isFinite(changed[0].d)){valid++;if(changed[0].i===first.i)preserved++}}const cases=[0,.125,.25,.5].map(lambda=>{const result=rankings(x,lambda)[0];return `λ=${lambda}：${PEOPLE[result.i][0]}（${fixed(result.d)}）`});const m=$("quality-metrics");m.replaceChildren();for(const [number,label] of [[fixed(first.d),"1位の距離²"],[fixed(second.d-first.d),"1位と2位の距離差"],[`${preserved} / ${valid}`,"1軸除外後の1位維持"]]){const card=document.createElement("div");card.className="metric";const strong=document.createElement("b");strong.textContent=number;const desc=document.createElement("span");desc.textContent=label;card.append(strong,desc);m.append(card)}
 $("quality-explanation").textContent=`距離の安定性：19軸のうち1軸ずつ除いて再計算した結果、${valid}回中${preserved}回、1位は変わりませんでした。感度分析：${cases.join(" ／ ")}。λは回答者と人物のスコア強度差の重みで、正式設定は0.25です。`}
-function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];$("person-monogram").textContent=PEOPLE[first.i][0].slice(0,1);const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
-$("home-button").addEventListener("click",()=>{showPage("intro")});
+function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
 $("start").addEventListener("click",()=>{cursor=answers.findIndex(v=>v===null);if(cursor<0)cursor=0;renderQuestion();showPage("quiz")});
 $("previous").addEventListener("click",()=>{if(cursor>0){cursor--;renderQuestion()}});
 $("next").addEventListener("click",()=>{if(answers[cursor]===null)return;if(cursor<44){cursor++;renderQuestion();window.scrollTo(0,0)}else if(answers.every(v=>v!==null))renderResult()});
