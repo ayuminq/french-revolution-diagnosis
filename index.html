@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#182238">
+  <meta name="description" content="45の質問から19軸の政治観を分析。フランス革命期から王政復古期までの18人の歴史的人物と比較します。">
+  <title>あなたをフランス革命期の人物に例えると</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead"><div class="mast-inner"><div class="brand">RÉVOLUTION <span>/</span> 1789<small>HISTORICAL POLITICAL PROFILE</small></div><div class="mast-detail">45 QUESTIONS · 19 AXES · 18 FIGURES</div></div></header>
+<main>
+  <section id="intro" class="screen active">
+    <div class="hero"><div class="overline">FRANCE · 1789—1830</div><h1>あなたを<br>フランス革命期の人物に例えると</h1><p>改革か、秩序か。妥協か、信念か。<br>45の質問から政治観を19軸で分析し、激動の時代を生きた18人の歴史的人物と比較します。</p><button id="start" class="btn btn-primary">診断をはじめる <span aria-hidden="true">→</span></button><div class="hero-deco" aria-hidden="true">1789</div></div>
+    <div class="numbers"><div><b>45</b><span>質問</span></div><div><b>19</b><span>分析軸</span></div><div><b>18</b><span>歴史的人物</span></div></div>
+    <article class="surface intro-text"><h2>診断について</h2><p>二つの考え方のうち、自分に近いものを5段階で選んでください。あなたの回答をもとに19軸のプロフィールを算出し、あらかじめ定義した歴史的人物の19軸スコアと比較します。回答に正解・不正解はありません。</p><p>回答内容はブラウザ内で処理され、サイト運営者のサーバーには送信されません。途中回答は同じタブの一時保存領域に保持されます。</p></article>
+    <aside class="notice"><b>質問票について：</b>Q1〜43は直近のテストで使用した原文を基準に、確定済みの用語修正を適用しています。Q44・45は改訂後の正式版です。歴史的人物との比較は予め定義したモデルによる参考判定であり、客観的な一致確率ではありません。</aside>
+  </section>
+  <section id="quiz" class="screen" aria-live="polite">
+    <article class="surface question-panel"><div class="progress-meta"><span id="progress-label">QUESTION 01 / 45</span><span id="answered-label">回答済み 0 / 45</span></div><div class="progress-track"><div id="progress-fill"></div></div>
+      <div id="question-area" class="question-area"><div id="question-category" class="question-category"></div><h2 id="question-text" class="question-text"></h2><div id="options" class="options"></div></div>
+      <div class="question-actions"><button id="previous" class="btn btn-outline">← 前の質問</button><span>Ａ寄り ← 中立 → Ｂ寄り</span><button id="next" class="btn btn-primary" disabled>次の質問 →</button></div></article>
+    <p class="helper">選択を変更したい場合は前の質問に戻れます。途中でページを閉じても同じタブであれば回答を復元できます。</p>
+  </section>
+  <section id="result" class="screen">
+    <div class="result-lead"><div><div class="overline">YOUR HISTORICAL COUNTERPART</div><p>あなたをフランス革命期の人物に例えると</p><h2 id="person-name"></h2><p id="person-blurb"></p></div><div class="monogram" id="person-monogram" aria-hidden="true"></div></div>
+    <article class="surface"><h2>あなたと18人との類似</h2><p class="subtitle">距離²が小さいほど近い判定です。横棒は18人の中での相対的な近さを表示します。百分率や一致確率ではありません。</p><div id="top-five"></div><details class="fold"><summary>6〜18位を表示</summary><div id="other-thirteen" class="fold-content"></div></details></article>
+    <article class="surface"><h2>あなたの19軸プロフィール</h2><p class="subtitle">−2〜＋2の範囲で表示。各軸の左側がマイナス方向、右側がプラス方向です。</p><div id="axis-groups"></div></article>
+    <article class="surface"><h2>あなたの総合評価</h2><p class="subtitle">4つの観点から19軸の傾向を整理します。</p><div id="evaluation" class="eval-grid"></div></article>
+    <article class="surface"><h2 id="comparison-heading">1位の人物との比較</h2><p id="comparison-intro" class="subtitle"></p><div class="compare-grid"><div><h3>共通点</h3><p id="shared"></p></div><div><h3>相違点</h3><p id="different"></p></div></div><p class="fine-print">人物スコアは、思想・理念と実際の行動を区別して考慮した解釈モデルです。特定の人物との近さは、その人物の全ての主張や行動への賛同を意味しません。</p></article>
+    <article class="surface"><h2>判定の信頼性</h2><p class="subtitle">上位2人の距離差と、軸の除外・重み変更での順位の安定性を表示します。</p><div id="quality-metrics" class="metric-grid"></div><p id="quality-explanation" class="quality-text"></p><p class="fine-print">本サイトは心理測定学的な妥当性を検証した検査ではありません。距離²は人物との相対的な近さを表す数値で、確率ではありません。歴史的人物の評価には研究上の解釈の幅があります。</p></article>
+    <div class="result-actions"><button id="restart" class="btn btn-primary">もう一度診断する</button><button id="copy" class="btn btn-outline">結果をコピー</button><button id="print" class="btn btn-outline">印刷</button></div>
+  </section>
+</main>
+<footer>RÉVOLUTION / HISTORICAL POLITICAL PROFILE · 歴史比較のための自主制作診断<br>政治的立場・人格・能力の優劣を判定するものではありません。</footer>
+</body>
+</html>
