@@ -130,14 +130,15 @@ $("answered-label").textContent=`回答済み ${answers.filter(a=>a!==null).leng
 $("progress-fill").style.width=((cursor+1)/45*100)+"%";
 $("question-category").textContent=GROUPS.find(g=>q[0]>=g[1]&&q[0]<g[2])[0]+" / "+AXES[q[0]][0];
 $("question-text").textContent=q[1];
+$("statement-a").textContent=q[2];
+$("statement-b").textContent=q[3];
 const container=$("options");container.replaceChildren();
-const opts=[[-2,"Aに近い",q[2]],[ -1,"ややAに近い",null],[0,"どちらともいえない",null],[1,"ややBに近い",null],[2,"Bに近い",q[3]]];
-for(const [value,label,description] of opts){
+const opts=[[-2,"Aに強く近い"],[-1,"Aにやや近い"],[0,"どちらともいえない"],[1,"Bにやや近い"],[2,"Bに強く近い"]];
+for(const [value,label] of opts){
 const button=document.createElement("button");button.type="button";button.className="option"+(answers[cursor]===value?" selected":"");button.setAttribute("aria-pressed",answers[cursor]===value?"true":"false");
-const mark=document.createElement("span");mark.className="option-mark";mark.textContent=answers[cursor]===value?"✓":({"-2":"A","-1":"a","0":"—","1":"b","2":"B"})[value];
-const words=document.createElement("span");const name=document.createElement("span");name.className="option-name";name.textContent=label;words.append(name);
-if(description){const desc=document.createElement("span");desc.className="option-desc";desc.textContent=description;words.append(desc)}
-button.append(mark,words);button.addEventListener("click",()=>{answers[cursor]=value;try{sessionStorage.setItem("fr-answer-v1",JSON.stringify(answers))}catch(_){}renderQuestion()});container.append(button)
+const mark=document.createElement("span");mark.className="option-mark";mark.textContent=answers[cursor]===value?"✓":"";
+const name=document.createElement("span");name.className="option-name";name.textContent=label;
+button.append(mark,name);button.addEventListener("click",()=>{answers[cursor]=value;try{sessionStorage.setItem("fr-answer-v1",JSON.stringify(answers))}catch(_){}renderQuestion()});container.append(button)
 }
 $("previous").disabled=cursor===0;$("next").disabled=answers[cursor]===null;$("next").textContent=cursor===44?"結果を見る →":"次の質問 →";
 }
@@ -167,6 +168,7 @@ $("shared").textContent=comparisons.slice(0,3).map(explain).join(" ");$("differe
 function renderQuality(x,ranked){const first=ranked[0],second=ranked[1];let preserved=0,valid=0;for(let i=0;i<19;i++){const changed=rankings(x,.25,i);if(Number.isFinite(changed[0].d)){valid++;if(changed[0].i===first.i)preserved++}}const cases=[0,.125,.25,.5].map(lambda=>{const result=rankings(x,lambda)[0];return `λ=${lambda}：${PEOPLE[result.i][0]}（${fixed(result.d)}）`});const m=$("quality-metrics");m.replaceChildren();for(const [number,label] of [[fixed(first.d),"1位の距離²"],[fixed(second.d-first.d),"1位と2位の距離差"],[`${preserved} / ${valid}`,"1軸除外後の1位維持"]]){const card=document.createElement("div");card.className="metric";const strong=document.createElement("b");strong.textContent=number;const desc=document.createElement("span");desc.textContent=label;card.append(strong,desc);m.append(card)}
 $("quality-explanation").textContent=`距離の安定性：19軸のうち1軸ずつ除いて再計算した結果、${valid}回中${preserved}回、1位は変わりませんでした。感度分析：${cases.join(" ／ ")}。λは回答者と人物のスコア強度差の重みで、正式設定は0.25です。`}
 function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];$("person-monogram").textContent=PEOPLE[first.i][0].slice(0,1);const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
+$("home-button").addEventListener("click",()=>{showPage("intro")});
 $("start").addEventListener("click",()=>{cursor=answers.findIndex(v=>v===null);if(cursor<0)cursor=0;renderQuestion();showPage("quiz")});
 $("previous").addEventListener("click",()=>{if(cursor>0){cursor--;renderQuestion()}});
 $("next").addEventListener("click",()=>{if(answers[cursor]===null)return;if(cursor<44){cursor++;renderQuestion();window.scrollTo(0,0)}else if(answers.every(v=>v!==null))renderResult()});
