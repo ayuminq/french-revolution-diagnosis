@@ -120,7 +120,7 @@ const SCORE_ROWS = [
 const personVectors = PEOPLE.map((_,j)=>SCORE_ROWS.map(row=>row[j]));
 const $=id=>document.getElementById(id);
 let answers=Array(45).fill(null);
-try{const saved=JSON.parse(sessionStorage.getItem("fr-answer-v1")||"null");if(Array.isArray(saved)&&saved.length===45){answers=saved.map(v=>[-2,-1,0,1,2].includes(v)?v:null)}}catch(_error){}
+try{const saved=JSON.parse(sessionStorage.getItem("fr-answer-20261129-fixed")||"null");if(Array.isArray(saved)&&saved.length===45){answers=saved.map(v=>[-2,-1,0,1,2].includes(v)?v:null)}}catch(_error){}
 let cursor=0;
 let lastResult=null;
 function showPage(page){document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("active",e.id===page));window.scrollTo(0,0)}
@@ -128,7 +128,7 @@ function renderQuestion(){
 const q=QUESTIONS[cursor];$("progress-label").textContent=`QUESTION ${String(cursor+1).padStart(2,"0")} / 45`;
 $("answered-label").textContent=`回答済み ${answers.filter(a=>a!==null).length} / 45`;
 $("progress-fill").style.width=((cursor+1)/45*100)+"%";
-$("question-category").textContent=GROUPS.find(g=>q[0]>=g[1]&&q[0]<g[2])[0]+" / "+AXES[q[0]][0];
+
 $("question-text").textContent=q[1];
 $("statement-a").textContent=q[2];
 $("statement-b").textContent=q[3];
@@ -136,9 +136,9 @@ const container=$("options");container.replaceChildren();
 const opts=[[-2,"Aに強く近い"],[-1,"Aにやや近い"],[0,"どちらともいえない"],[1,"Bにやや近い"],[2,"Bに強く近い"]];
 for(const [value,label] of opts){
 const button=document.createElement("button");button.type="button";button.className="option"+(answers[cursor]===value?" selected":"");button.setAttribute("aria-pressed",answers[cursor]===value?"true":"false");
-const mark=document.createElement("span");mark.className="option-mark";mark.textContent=answers[cursor]===value?"✓":String(value>0?"+"+value:value).replace("-","−");
+
 const name=document.createElement("span");name.className="option-name";name.textContent=label;
-button.append(mark,name);button.addEventListener("click",()=>{answers[cursor]=value;try{sessionStorage.setItem("fr-answer-v1",JSON.stringify(answers))}catch(_){}renderQuestion()});container.append(button)
+button.append(name);button.addEventListener("click",()=>{answers[cursor]=value;try{sessionStorage.setItem("fr-answer-20261129-fixed",JSON.stringify(answers))}catch(_){}renderQuestion()});container.append(button)
 }
 $("previous").disabled=cursor===0;$("next").disabled=answers[cursor]===null;$("next").textContent=cursor===44?"結果を見る →":"次の質問 →";
 }
@@ -163,15 +163,17 @@ function evaluationTexts(x){return [
 function renderEvaluation(x){const parent=$("evaluation");parent.replaceChildren();for(const [title,body] of evaluationTexts(x)){const card=document.createElement("div");card.className="eval-card";const heading=document.createElement("h3");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=body;card.append(heading,paragraph);parent.append(card)}}
 function renderComparison(x,first){const p=personVectors[first.i];$("comparison-heading").textContent="あなたと"+PEOPLE[first.i][0]+"の比較";$("comparison-intro").textContent=PEOPLE[first.i][1];
 const comparisons=x.map((v,i)=>({i,user:v,person:p[i],gap:Math.abs(v-p[i])})).sort((a,b)=>a.gap-b.gap||a.i-b.i);
-const explain=o=>`「${AXES[o.i][0]}」では、あなたが${signed(o.user)}、人物モデルが${signed(o.person)}です。`;
+const tendency=(v,i)=>v>.35?AXES[i][2]:v<-.35?AXES[i][1]:"両者の中間に近い立場";
+const explain=o=>`「${AXES[o.i][0]}」では、あなたは「${tendency(o.user,o.i)}」を${Math.abs(o.user)>.35?"重視する":"含む"}傾向があり、人物モデルは「${tendency(o.person,o.i)}」を${Math.abs(o.person)>.35?"重視する":"含む"}傾向があります。`;
 $("shared").textContent=comparisons.slice(0,3).map(explain).join(" ");$("different").textContent=[...comparisons].sort((a,b)=>b.gap-a.gap||a.i-b.i).slice(0,3).map(explain).join(" ")}
 function renderQuality(x,ranked){const first=ranked[0],second=ranked[1];let preserved=0,valid=0;for(let i=0;i<19;i++){const changed=rankings(x,.25,i);if(Number.isFinite(changed[0].d)){valid++;if(changed[0].i===first.i)preserved++}}const cases=[0,.125,.25,.5].map(lambda=>{const result=rankings(x,lambda)[0];return `λ=${lambda}：${PEOPLE[result.i][0]}（${fixed(result.d)}）`});const m=$("quality-metrics");m.replaceChildren();for(const [number,label] of [[fixed(first.d),"1位の距離²"],[fixed(second.d-first.d),"1位と2位の距離差"],[`${preserved} / ${valid}`,"1軸除外後の1位維持"]]){const card=document.createElement("div");card.className="metric";const strong=document.createElement("b");strong.textContent=number;const desc=document.createElement("span");desc.textContent=label;card.append(strong,desc);m.append(card)}
 $("quality-explanation").textContent=`距離の安定性：19軸のうち1軸ずつ除いて再計算した結果、${valid}回中${preserved}回、1位は変わりませんでした。感度分析：${cases.join(" ／ ")}。λは回答者と人物のスコア強度差の重みで、正式設定は0.25です。`}
-function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];$("person-monogram").textContent=PEOPLE[first.i][0].slice(0,1);const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
+function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
+$("home-button").addEventListener("click",event=>{event.preventDefault();showPage("intro")});
 $("start").addEventListener("click",()=>{cursor=answers.findIndex(v=>v===null);if(cursor<0)cursor=0;renderQuestion();showPage("quiz")});
 $("previous").addEventListener("click",()=>{if(cursor>0){cursor--;renderQuestion()}});
 $("next").addEventListener("click",()=>{if(answers[cursor]===null)return;if(cursor<44){cursor++;renderQuestion();window.scrollTo(0,0)}else if(answers.every(v=>v!==null))renderResult()});
-$("restart").addEventListener("click",()=>{answers.fill(null);try{sessionStorage.removeItem("fr-answer-v1")}catch(_){}cursor=0;renderQuestion();showPage("quiz")});
+$("restart").addEventListener("click",()=>{answers.fill(null);try{sessionStorage.removeItem("fr-answer-20261129-fixed")}catch(_){}cursor=0;renderQuestion();showPage("quiz")});
 $("copy").addEventListener("click",async()=>{if(!lastResult)return;const first=lastResult.ranked[0];const text=`あなたをフランス革命期の人物に例えると：${PEOPLE[first.i][0]}\n距離²：${fixed(first.d)}\n${location.href}`;try{await navigator.clipboard.writeText(text);$("copy").textContent="コピーしました ✓"}catch(_){window.prompt("結果をコピーしてください",text)}});
 $("print").addEventListener("click",()=>window.print());
 renderQuestion();
