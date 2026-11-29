@@ -38,9 +38,9 @@ const QUESTIONS = [
 [2,"組織の正式な方針に反する意見を持つメンバーが、独自の判断で活動を続けたいと考えている。どちらを優先するか。","組織の方針と異なる考えや活動も、個人の裁量として広く認める。","組織全体の方針との一貫性を保つため、個人の活動を一定の範囲に制限する。"],
 [2,"組織全体の方針と、個々のメンバーが望む活動方針が対立した場合、どちらを優先するか。","メンバーが自らの判断で活動できる余地を広く認める。","組織全体の方針に沿った活動を優先させる。"],
 [2,"組織全体の効率を高めるため、メンバーの活動方法を統一する案が出された。どちらを支持するか。","個々のメンバーが、それぞれの判断や方法で活動できることを尊重する。","組織全体の効率と統一性を優先し、共通の方法を採用する。"],
-[3,"長年の経験や家柄を理由に、一部のメンバーが特別な地位を与えられている。どちらを支持するか。","従来の地位や序列を基本的に維持する。","地位を固定せず、能力や実績に応じて見直す。"],
-[3,"組織内の重要な役職に就く人を選ぶ際、どちらを重視するか。","従来の地位や序列、所属上の資格を重視する。","出身や既存の地位にかかわらず、能力や実績を重視する。"],
-[3,"特定の地位にあるメンバーだけが、重要な意思決定への参加や特別な権限を認められている。どちらを支持するか。","従来の地位に基づく特別な権限を維持する。","地位にかかわらず、すべてのメンバーに同等の権利を認める。"],
+[3,"組織には、上位の役職ほど広い権限を持つ階層的な仕組みが設けられている。今後の組織運営では、どちらを重視するか。","役職ごとの権限と責任を明確に区分し、階層的な組織構造を維持する。","役職間の権限の差を縮小し、より対等な立場で活動できる組織構造にする。"],
+[3,"組織内の重要な役職には、長年にわたり特定のメンバーが就いている。今後の役職のあり方について、どちらを重視するか。","経験の蓄積や組織運営の安定性を重視し、役職の継続性を維持する。","役職に就く機会を広く設け、既存の地位にかかわらず定期的に人員を見直す。"],
+[3,"組織では、これまでの制度や慣習に基づいて、特定の地位に一定の権限が与えられている。今後の組織運営では、どちらの考え方を重視するか。","これまでの組織運営で培われてきた地位と権限の関係を尊重し、従来の仕組みを維持する。","組織内の地位に伴う権限のあり方を見直し、特定の地位に限られていた権限を、より幅広いメンバーにも認める。"],
 [4,"組織が長年掲げてきた基本方針が、現在の環境では十分な成果を上げられなくなっている。どちらを優先するか。","成果が低下しても、基本方針を維持する。","成果を改善するため、基本方針そのものを変更する。"],
 [4,"組織の基本方針を実行しても、当初想定していた成果が得られないことが明らかになった。どちらを支持するか。","成果が不十分でも、基本理念は維持する。","成果を改善するため、基本理念も見直す。"],
 [4,"従来の基本方針を維持する案と、短期的な成果の大幅な改善が見込まれる新しい方針が対立している。どちらを支持するか。","長期的な一貫性を重視し、従来の方針を維持する。","短期的な成果を重視し、新しい方針を採用する。"],
@@ -128,6 +128,7 @@ function renderQuestion(){
 const q=QUESTIONS[cursor];$("progress-label").textContent=`QUESTION ${String(cursor+1).padStart(2,"0")} / 45`;
 $("answered-label").textContent=`回答済み ${answers.filter(a=>a!==null).length} / 45`;
 $("progress-fill").style.width=((cursor+1)/45*100)+"%";
+$("question-category").textContent=GROUPS.find(g=>q[0]>=g[1]&&q[0]<g[2])[0]+" / "+AXES[q[0]][0];
 $("question-text").textContent=q[1];
 $("statement-a").textContent=q[2];
 $("statement-b").textContent=q[3];
@@ -135,7 +136,7 @@ const container=$("options");container.replaceChildren();
 const opts=[[-2,"Aに強く近い"],[-1,"Aにやや近い"],[0,"どちらともいえない"],[1,"Bにやや近い"],[2,"Bに強く近い"]];
 for(const [value,label] of opts){
 const button=document.createElement("button");button.type="button";button.className="option"+(answers[cursor]===value?" selected":"");button.setAttribute("aria-pressed",answers[cursor]===value?"true":"false");
-const mark=document.createElement("span");mark.className="option-mark";mark.textContent=answers[cursor]===value?"✓":"";
+const mark=document.createElement("span");mark.className="option-mark";mark.textContent=answers[cursor]===value?"✓":String(value>0?"+"+value:value).replace("-","−");
 const name=document.createElement("span");name.className="option-name";name.textContent=label;
 button.append(mark,name);button.addEventListener("click",()=>{answers[cursor]=value;try{sessionStorage.setItem("fr-answer-v1",JSON.stringify(answers))}catch(_){}renderQuestion()});container.append(button)
 }
@@ -162,33 +163,11 @@ function evaluationTexts(x){return [
 function renderEvaluation(x){const parent=$("evaluation");parent.replaceChildren();for(const [title,body] of evaluationTexts(x)){const card=document.createElement("div");card.className="eval-card";const heading=document.createElement("h3");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=body;card.append(heading,paragraph);parent.append(card)}}
 function renderComparison(x,first){const p=personVectors[first.i];$("comparison-heading").textContent="あなたと"+PEOPLE[first.i][0]+"の比較";$("comparison-intro").textContent=PEOPLE[first.i][1];
 const comparisons=x.map((v,i)=>({i,user:v,person:p[i],gap:Math.abs(v-p[i])})).sort((a,b)=>a.gap-b.gap||a.i-b.i);
-// Describe agreement/disagreement in ordinary language, with no numerical scores in these paragraphs.
-const commonText=o=>{
-  const [axis,minus,plus]=AXES[o.i];
-  if(Math.abs(o.user)<.4 && Math.abs(o.person)<.4)
-    return `「${axis}」では、双方とも一方の考え方に大きく偏らない傾向が見られます。`;
-  if(o.user>=0 && o.person>=0)
-    return `「${axis}」では、双方とも「${plus}」という考え方を比較的重視しています。`;
-  if(o.user<=0 && o.person<=0)
-    return `「${axis}」では、双方とも「${minus}」という考え方を比較的重視しています。`;
-  return `「${axis}」では、双方とも対立する二つの考え方の中間に近い立場です。`;
-};
-const differenceText=o=>{
-  const [axis,minus,plus]=AXES[o.i];
-  const direction=v=>v>.35?`「${plus}」`:v<-.35?`「${minus}」`:'両者の中間的な立場';
-  if(Math.sign(o.user)!==Math.sign(o.person) && Math.abs(o.user)>.35 && Math.abs(o.person)>.35)
-    return `「${axis}」では、あなたは${direction(o.user)}を重視する一方、この人物のモデルは${direction(o.person)}を重視しており、方向性が異なります。`;
-  if(Math.abs(o.user-o.person)<.35)
-    return `「${axis}」では、おおむね似た考え方ですが、重視する程度にわずかな違いがあります。`;
-  if(Math.abs(o.user)>.35 && Math.abs(o.person)>.35 && Math.sign(o.user)===Math.sign(o.person))
-    return `「${axis}」では、双方とも${direction(o.user)}寄りですが、${Math.abs(o.user)>Math.abs(o.person)?'あなたの方がこの考え方を強く重視します':'この人物のモデルの方がこの考え方を強く重視します'}。`;
-  return `「${axis}」では、あなたは${direction(o.user)}を重視する傾向があり、この人物のモデルは${direction(o.person)}に近い傾向があります。`;
-};
-$("shared").textContent=comparisons.slice(0,3).map(commonText).join(" ");
-$("different").textContent=[...comparisons].sort((a,b)=>b.gap-a.gap||a.i-b.i).slice(0,3).map(differenceText).join(" ");}
+const explain=o=>`「${AXES[o.i][0]}」では、あなたが${signed(o.user)}、人物モデルが${signed(o.person)}です。`;
+$("shared").textContent=comparisons.slice(0,3).map(explain).join(" ");$("different").textContent=[...comparisons].sort((a,b)=>b.gap-a.gap||a.i-b.i).slice(0,3).map(explain).join(" ")}
 function renderQuality(x,ranked){const first=ranked[0],second=ranked[1];let preserved=0,valid=0;for(let i=0;i<19;i++){const changed=rankings(x,.25,i);if(Number.isFinite(changed[0].d)){valid++;if(changed[0].i===first.i)preserved++}}const cases=[0,.125,.25,.5].map(lambda=>{const result=rankings(x,lambda)[0];return `λ=${lambda}：${PEOPLE[result.i][0]}（${fixed(result.d)}）`});const m=$("quality-metrics");m.replaceChildren();for(const [number,label] of [[fixed(first.d),"1位の距離²"],[fixed(second.d-first.d),"1位と2位の距離差"],[`${preserved} / ${valid}`,"1軸除外後の1位維持"]]){const card=document.createElement("div");card.className="metric";const strong=document.createElement("b");strong.textContent=number;const desc=document.createElement("span");desc.textContent=label;card.append(strong,desc);m.append(card)}
 $("quality-explanation").textContent=`距離の安定性：19軸のうち1軸ずつ除いて再計算した結果、${valid}回中${preserved}回、1位は変わりませんでした。感度分析：${cases.join(" ／ ")}。λは回答者と人物のスコア強度差の重みで、正式設定は0.25です。`}
-function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
+function renderResult(){const x=axisScores();const ranked=rankings(x);if(!Number.isFinite(ranked[0].d)){alert("すべての軸の平均が0になったため、距離を定義できません。いくつかの回答を変更してください。");return false}lastResult={x,ranked};const first=ranked[0];$("person-name").textContent=PEOPLE[first.i][0];$("person-blurb").textContent=PEOPLE[first.i][1];$("person-monogram").textContent=PEOPLE[first.i][0].slice(0,1);const min=ranked[0].d,max=ranked[ranked.length-1].d;renderRanks("top-five",ranked.slice(0,5).map(o=>({...o,rankBase:1})),max,min);renderRanks("other-thirteen",ranked.slice(5).map(o=>({...o,rankBase:6})),max,min);makeAxisGroups(x);renderEvaluation(x);renderComparison(x,first);renderQuality(x,ranked);showPage("result");return true}
 $("start").addEventListener("click",()=>{cursor=answers.findIndex(v=>v===null);if(cursor<0)cursor=0;renderQuestion();showPage("quiz")});
 $("previous").addEventListener("click",()=>{if(cursor>0){cursor--;renderQuestion()}});
 $("next").addEventListener("click",()=>{if(answers[cursor]===null)return;if(cursor<44){cursor++;renderQuestion();window.scrollTo(0,0)}else if(answers.every(v=>v!==null))renderResult()});

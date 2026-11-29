@@ -14,15 +14,3 @@
 .option-name{font-size:12px;line-height:1.5}
 @media(max-width:700px){.options{gap:5px}.option{min-height:96px;padding:10px 3px;gap:7px}.option-name{font-size:11px}.question-position{grid-template-columns:33px 1fr;padding:15px 12px;gap:8px}.question-position p{font-size:14px}}
 @media(max-width:380px){.option-mark{width:28px;height:28px}.option-name{font-size:10px}}
-
-/* Global navigation: visible on home, quiz and results. */
-.mast-controls{display:flex;align-items:center;gap:19px}
-.home-button{background:transparent;border:1px solid #b7c0cf;color:#f8f4e9;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s}
-.home-button:hover{background:#ffffff1c;border-color:#e3d4ba}
-.home-button:focus-visible{outline:3px solid #d5a34e;outline-offset:3px}
-@media(max-width:700px){.mast-controls{gap:9px}.mast-detail{display:none}.home-button{padding:9px 12px;font-size:12px}}
-@media print{.home-button{display:none!important}}
-
-/* Fixed home navigation independent of diagnosis JavaScript */
-.home-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
-.result-lead>div:first-child{max-width:780px}
